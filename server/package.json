@@ -1,0 +1,42 @@
+{
+  "name": "videmo-server",
+  "version": "1.0.0",
+  "description": "Express server for video uploads, processing, and transcription",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:restart": "docker-compose restart",
+    "health": "curl http://localhost:5000/health",
+    "test:upload": "curl -X POST -H 'Content-Type: video/mp4' --data-binary '@test.mp4' 'http://localhost:5000/api/upload?userId=test&filename=test.mp4'"
+  },
+  "keywords": [
+    "video",
+    "upload",
+    "transcription",
+    "s3",
+    "minio",
+    "whisper",
+    "mistral"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.895.0",
+    "axios": "^1.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "form-data": "^4.0.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

@@ -1,0 +1,74 @@
+import { useAppSelector } from "@/redux/store";
+import { useEffect, useState } from "react";
+import { useMutationData } from "./use-mutation-data";
+import { getWorkspaceFolders, moveVideoLocation } from "@/actions/workspace";
+import useZodForm from "./use-zod-form";
+import { moveVideoSchema } from "@/components/forms/change-video-location/schema";
+
+export function useMoveVideos(videoId: string, currentWorkspace: string) {
+  // 6:40:40
+  // get state redux - react query is more powerful, this serves as an example
+  const { folders } = useAppSelector((state) => state.FolderReducer);
+  const { workspaces } = useAppSelector((state) => state.WorkspaceReducer);
+
+  // fetch states
+  const [isFetching, setIsFetching] = useState(false);
+
+  // stat folders
+  const [isFolders, setIsFolders] = useState<
+    | ({
+        _count: {
+          videos: number;
+        };
+      } & {
+        id: string;
+        name: string;
+        createdAt: Date;
+        workSpaceId: string | null;
+      })[]
+    | undefined
+  >(undefined);
+
+  // use mutation data optimistically
+  const { mutate, isPending } = useMutationData(
+    ["change-video-location"],
+    (data: { folder_id: string; workspace_id: string }) =>
+      moveVideoLocation(videoId, data.workspace_id, data.folder_id)
+  );
+
+  // usezodform
+  const { errors, onFormSubmit, watch, register } = useZodForm(
+    moveVideoSchema,
+    mutate,
+    { folder_id: null, workspace_id: currentWorkspace }
+  );
+
+  // fetch folders with a use effect
+  const fetchFolders = async (workspace: string) => {
+    setIsFetching(true);
+    const folders = await getWorkspaceFolders(workspace);
+    setIsFetching(false);
+    setIsFolders(folders.data);
+  };
+  useEffect(() => {
+    fetchFolders(currentWorkspace);
+  }, []);
+
+  useEffect(() => {
+    const workspace = watch(async (value) => {
+      if (value.workspace_id) fetchFolders(value.workspace_id);
+    });
+    return () => workspace.unsubscribe();
+  }, [watch]);
+
+  return {
+    onFormSubmit,
+    errors,
+    register,
+    isPending,
+    folders,
+    workspaces,
+    isFetching,
+    isFolders,
+  };
+}

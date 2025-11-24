@@ -1,0 +1,22 @@
+services:
+  # Override to automatically create bucket on startup
+  createbuckets:
+    image: quay.io/minio/mc:latest
+    depends_on:
+      - local-minio-service
+    restart: on-failure
+    entrypoint: >
+      /bin/sh -c "
+      echo 'Waiting for MinIO to be ready...';
+      sleep 10;
+      echo 'Setting up MinIO alias...';
+      /usr/bin/mc alias set dockerminio http://local-minio-service:9000 local locallocal;
+      echo 'Creating bucket...';
+      /usr/bin/mc mb dockerminio/videmo --ignore-existing;
+      echo 'Setting bucket policy to public...';
+      /usr/bin/mc anonymous set public dockerminio/videmo;
+      echo '✅ Bucket created and configured!';
+      exit 0;
+      "
+    networks:
+      - local-minio-network

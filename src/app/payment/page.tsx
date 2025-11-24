@@ -1,0 +1,34 @@
+import { completeSubscription } from "@/actions/user"
+import { redirect } from "next/navigation"
+
+type Props = {
+  searchParams: { sessions_id: string, cancel?: boolean }
+}
+
+export default async function PaymentPage({
+  searchParams: {
+    sessions_id,
+    cancel
+  }
+}: Props) {
+  if (sessions_id) {
+    const customer = await completeSubscription(sessions_id)
+
+    if (customer.status === 200) {
+      return redirect("/auth/callback")
+    }
+
+    if (cancel) {
+      return (
+        <div className="flex flex-col justify-center items-center h-screen w-full">
+          <h4 className="text-5xl font-bold">
+            {customer.status}
+          </h4>
+          <p className="text=xl text-center">
+            Oops! Something went wrong
+          </p>
+        </div>
+      )
+    }
+  }
+}
